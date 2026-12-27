@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Organizador de Exhibidores</title>
 <meta name="theme-color" content="#0284c7">
-<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Organizador%20de%20Exhibidores%22%2C%22short_name%22%3A%22Exhibidores%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23f0f7fc%22%2C%22theme_color%22%3A%22%230284c7%22%7D">
+<link rel="manifest" href="./manifest.json">
 <style>
   :root {
     --bg: #f0f7fc;
@@ -1225,6 +1225,13 @@
       saveState(state);
     }
   })();
+
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
 
   // Initial render
   renderSchedule();
