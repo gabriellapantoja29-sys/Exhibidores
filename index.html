@@ -1,522 +1,1178 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Exhibidores — Hospital y Plaza Miranda</title>
-  <meta name="theme-color" content="#1e3a5f" />
-  <style>
-    :root {
-      --bg: #f4f6f9;
-      --card: #ffffff;
-      --primary: #1e3a5f;
-      --primary-2: #2b547e;
-      --accent: #0f766e;
-      --text: #1f2937;
-      --muted: #6b7280;
-      --border: #e5e7eb;
-      --warn-bg: #fef3c7;
-      --warn-text: #92400e;
-      --ok-bg: #dcfce7;
-      --ok-text: #166534;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding-bottom: 48px;
-    }
-    header {
-      background: linear-gradient(135deg, var(--primary), var(--primary-2));
-      color: #fff;
-      padding: 16px 20px;
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.12);
-    }
-    header h1 { margin: 0 0 4px; font-size: 1.2rem; }
-    header p { margin: 0; font-size: 0.85rem; opacity: 0.9; }
-    .container { max-width: 1120px; margin: 18px auto; padding: 0 14px; }
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-      background: var(--card);
-      padding: 12px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      margin-bottom: 14px;
-    }
-    .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
-    .tab {
-      border: 1px solid var(--border);
-      background: #f9fafb;
-      color: var(--text);
-      padding: 8px 14px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-weight: 600;
-      font-size: 0.9rem;
-    }
-    .tab.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
-    input, select, button {
-      font: inherit;
-      padding: 8px 10px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-    }
-    button.primary {
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    button.secondary {
-      background: #eef2f7;
-      color: var(--primary);
-      font-weight: 600;
-      cursor: pointer;
-    }
-    button.danger {
-      background: #fee2e2;
-      color: #991b1b;
-      border-color: #fecaca;
-      cursor: pointer;
-    }
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-      gap: 14px;
-    }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
-    }
-    .card h2, .card h3 { margin: 0 0 10px; font-size: 1.05rem; color: var(--primary); }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
-    .day-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 12px;
-    }
-    .badge {
-      display: inline-block;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 700;
-    }
-    .badge.ok { background: var(--ok-bg); color: var(--ok-text); }
-    .badge.warn { background: var(--warn-bg); color: var(--warn-text); }
-    .shift-box {
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px;
-      margin-bottom: 10px;
-      background: #fafbfd;
-    }
-    .shift-title {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-weight: 700;
-      margin-bottom: 8px;
-      font-size: 0.92rem;
-    }
-    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
-    .chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: #e6eef8;
-      color: var(--primary);
-      padding: 4px 9px;
-      border-radius: 999px;
-      font-size: 0.84rem;
-      font-weight: 600;
-    }
-    .chip button {
-      border: none;
-      background: transparent;
-      color: inherit;
-      padding: 0;
-      cursor: pointer;
-      font-weight: 700;
-    }
-    .person-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      padding: 8px 10px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      margin-bottom: 8px;
-      background: #fff;
-    }
-    .muted { color: var(--muted); font-size: 0.84rem; }
-    .days-checks { display: flex; flex-wrap: wrap; gap: 6px; }
-    .days-checks label {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      font-size: 0.82rem;
-      background: #f3f4f6;
-      padding: 4px 8px;
-      border-radius: 6px;
-    }
-    .hidden { display: none; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Organizador de Exhibidores</title>
+<meta name="theme-color" content="#0284c7">
+<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Organizador%20de%20Exhibidores%22%2C%22short_name%22%3A%22Exhibidores%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23f0f7fc%22%2C%22theme_color%22%3A%22%230284c7%22%7D">
+<style>
+  :root {
+    --bg: #f0f7fc;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #cbd5e1;
+    --primary: #0284c7;
+    --primary-hover: #0369a1;
+    --primary-light: #e0f2fe;
+    --header-bg: #0284c7;
+    --header-text: #ffffff;
+    --cell-bg: #bae6fd;
+    --cell-alt: #e0f2fe;
+    --cell-text: #0f172a;
+    --blocked-bg: #e2e8f0;
+    --blocked-text: #475569;
+    --danger: #dc2626;
+    --success: #16a34a;
+    --warning: #d97706;
+    --shadow: 0 2px 10px rgba(0,0,0,0.06);
+  }
+  body.dark {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --border: #334155;
+    --primary: #38bdf8;
+    --primary-hover: #0284c7;
+    --primary-light: #0c4a6e;
+    --header-bg: #0369a1;
+    --header-text: #f8fafc;
+    --cell-bg: #1e3a5f;
+    --cell-alt: #172554;
+    --cell-text: #f1f5f9;
+    --blocked-bg: #334155;
+    --blocked-text: #cbd5e1;
+    --shadow: 0 4px 12px rgba(0,0,0,0.4);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+  body { background: var(--bg); color: var(--text); transition: background 0.2s, color 0.2s; padding-bottom: 40px; }
+
+  header {
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    box-shadow: var(--shadow);
+  }
+  .brand { font-size: 1.2rem; font-weight: 700; color: var(--primary); display: flex; align-items: center; gap: 8px; }
+  .header-actions { display: flex; gap: 8px; align-items: center; }
+
+  .container { max-width: 1180px; margin: 16px auto; padding: 0 12px; }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 16px;
+    background: var(--card);
+    padding: 6px;
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    overflow-x: auto;
+  }
+  .tab-btn {
+    flex: 1;
+    min-width: 120px;
+    padding: 10px 14px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 0.95rem;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .tab-btn.active { background: var(--primary); color: #ffffff; }
+  body.dark .tab-btn.active { color: #0f172a; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+  }
+
+  /* Controls */
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  .btn-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+  button, select, input[type="text"] {
+    font-size: 0.9rem;
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+  }
+  .btn {
+    cursor: pointer;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: opacity 0.15s, transform 0.1s;
+    border: 1px solid var(--border);
+  }
+  .btn:hover { opacity: 0.9; }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+  body.dark .btn-primary { color: #0f172a; }
+  .btn-success { background: var(--success); color: #fff; border-color: var(--success); }
+  .btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+  .btn-outline-active { background: var(--primary-light); color: var(--primary); border-color: var(--primary); }
+  .btn-sm { padding: 5px 10px; font-size: 0.82rem; }
+
+  /* Schedule Table */
+  .table-wrap { overflow-x: auto; margin-top: 8px; }
+  .schedule-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    padding-bottom: 6px;
+    border-bottom: 2px solid var(--primary);
+  }
+  .schedule-title h2 { font-size: 1.25rem; }
+  .schedule-title span.loc-badge { color: #dc2626; font-weight: 700; font-size: 1.15rem; }
+  body.dark .schedule-title span.loc-badge { color: #f87171; }
+
+  table.schedule {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 680px;
+    table-layout: fixed;
+  }
+  table.schedule th, table.schedule td {
+    border: 2px solid var(--card);
+    padding: 8px;
+    vertical-align: top;
+    text-align: left;
+  }
+  table.schedule thead th {
+    background: var(--header-bg);
+    color: var(--header-text);
+    text-align: center;
+    font-size: 0.95rem;
+    padding: 10px 6px;
+  }
+  table.schedule tbody td.slot-col {
+    background: var(--header-bg);
+    color: var(--header-text);
+    font-weight: 700;
+    text-align: center;
+    vertical-align: middle;
+    width: 105px;
+    font-size: 0.88rem;
+  }
+  table.schedule tbody td.shift-cell {
+    background: var(--cell-bg);
+    color: var(--cell-text);
+    cursor: pointer;
+    min-height: 92px;
+    transition: filter 0.15s;
+  }
+  table.schedule tbody tr:nth-child(even) td.shift-cell {
+    background: var(--cell-alt);
+  }
+  table.schedule tbody td.shift-cell:hover { filter: brightness(0.95); }
+  table.schedule tbody td.blocked-cell {
+    background: var(--blocked-bg) !important;
+    color: var(--blocked-text) !important;
+    text-align: center;
+    vertical-align: middle;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+  .person-pill {
+    font-size: 0.86rem;
+    font-weight: 600;
+    padding: 2px 0;
+    line-height: 1.3;
+  }
+  .cell-count {
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-top: 6px;
+    font-weight: 600;
+  }
+  .warn-count { color: var(--danger); }
+
+  /* People List */
+  .people-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 12px;
+    margin-top: 12px;
+  }
+  .person-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .person-card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .person-name { font-weight: 700; font-size: 1rem; }
+  .badges { display: flex; flex-wrap: wrap; gap: 4px; }
+  .badge {
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 99px;
+    background: var(--primary-light);
+    color: var(--primary);
+  }
+  .badge-count { background: var(--card); border: 1px solid var(--border); color: var(--text); }
+
+  /* Blockers Table */
+  table.config-table { width: 100%; border-collapse: collapse; min-width: 650px; }
+  table.config-table th, table.config-table td {
+    border: 1px solid var(--border);
+    padding: 8px;
+    text-align: center;
+  }
+  table.config-table th { background: var(--primary-light); color: var(--text); font-weight: 700; }
+  table.config-table select { width: 100%; font-size: 0.85rem; }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.65);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 100;
+    padding: 12px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    max-width: 620px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 18px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+  }
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .modal-close {
+    background: transparent;
+    border: none;
+    font-size: 1.4rem;
+    color: var(--muted);
+    cursor: pointer;
+    padding: 0 6px;
+  }
+  .avail-table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 0.85rem; }
+  .avail-table th, .avail-table td { border: 1px solid var(--border); padding: 6px; text-align: center; }
+  .avail-table th { background: var(--primary-light); }
+  .avail-table input[type="checkbox"] { width: 18px; height: 18px; cursor: pointer; accent-color: var(--primary); }
+
+  .checklist {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 8px;
+    margin: 10px 0;
+  }
+  .check-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.9rem;
+  }
+  .check-item input { width: 17px; height: 17px; accent-color: var(--primary); }
+
+  .hidden { display: none !important; }
+  .helper-text { font-size: 0.83rem; color: var(--muted); margin-top: 4px; }
+
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #0f172a;
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 99px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    z-index: 200;
+    display: none;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.3);
+  }
+  .toast.show { display: block; }
+
+  /* Print / PDF Styles - always clean light blue/white */
+  @media print {
+    @page { size: landscape; margin: 10mm; }
+    body, body.dark { background: #ffffff !important; color: #000000 !important; padding: 0 !important; }
+    header, .tabs, .toolbar, .no-print, .cell-count, .modal-backdrop, .toast { display: none !important; }
+    .container { max-width: 100% !important; margin: 0 !important; padding: 0 !important; }
+    .card { border: none !important; box-shadow: none !important; padding: 0 !important; margin-bottom: 18px !important; background: #fff !important; page-break-inside: avoid; }
+    table.schedule { width: 100% !important; min-width: 0 !important; }
+    table.schedule th, table.schedule td { border: 2px solid #ffffff !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    table.schedule thead th, table.schedule tbody td.slot-col { background: #0284c7 !important; color: #ffffff !important; }
+    table.schedule tbody td.shift-cell { background: #bae6fd !important; color: #0f172a !important; }
+    table.schedule tbody tr:nth-child(even) td.shift-cell { background: #e0f2fe !important; color: #0f172a !important; }
+    table.schedule tbody td.blocked-cell { background: #e2e8f0 !important; color: #334155 !important; }
+    .schedule-title span.loc-badge { color: #dc2626 !important; }
+    .print-page-break { page-break-after: always; }
+  }
+</style>
 </head>
 <body>
-  <header>
-    <h1>Exhibidores — Hospital y Plaza Miranda</h1>
-    <p>Turnos diarios (7:00-9:30, 9:30-12:00, 2:30-4:30) · Cupo 2–4 personas · Autollenado por disponibilidad</p>
-  </header>
 
-  <div class="container">
-    <div class="toolbar">
-      <div class="tabs">
-        <button class="tab active" data-view="ambos">Ambos lugares</button>
-        <button class="tab" data-view="Hospital">Hospital</button>
-        <button class="tab" data-view="Plaza Miranda">Plaza Miranda</button>
-        <button class="tab" data-view="personas">Personas y disponibilidad</button>
+<header>
+  <div class="brand">📅 Organizador de Exhibidores</div>
+  <div class="header-actions">
+    <button type="button" class="btn btn-sm" id="btnTheme" title="Cambiar modo claro/oscuro">🌙 Oscuro</button>
+  </div>
+</header>
+
+<div class="container">
+  <div class="tabs">
+    <button type="button" class="tab-btn active" data-tab="horario">📋 Horario</button>
+    <button type="button" class="tab-btn" data-tab="personas">👥 Personas</button>
+    <button type="button" class="tab-btn" data-tab="bloqueos">⚙️ Días y Reuniones</button>
+  </div>
+
+  <!-- TAB 1: HORARIO -->
+  <section id="tab-horario">
+    <div class="card no-print">
+      <div class="toolbar">
+        <div class="btn-group">
+          <button type="button" class="btn btn-outline-active" data-view="hospital">🏥 Hospital</button>
+          <button type="button" class="btn" data-view="plaza">🌳 Plaza Miranda</button>
+          <button type="button" class="btn" data-view="ambos">📋 Ambos lugares</button>
+        </div>
+        <div class="btn-group">
+          <button type="button" class="btn btn-primary" id="btnRotate">🔄 Rotar / Generar semana</button>
+          <button type="button" class="btn btn-success" id="btnWhatsApp">💬 Copiar WhatsApp</button>
+        </div>
       </div>
-      <input type="date" id="fechaActual" />
-      <input type="text" id="buscarPersona" placeholder="Buscar persona..." />
-      <button class="secondary" id="btnAutoRellenar">Autollenar vacíos</button>
+
+      <div class="toolbar" style="margin-bottom:0; padding-top:10px; border-top:1px solid var(--border);">
+        <div class="btn-group">
+          <label for="exportScope" style="font-size:0.85rem; font-weight:600; color:var(--muted);">Exportar:</label>
+          <select id="exportScope">
+            <option value="current">Vista actual</option>
+            <option value="ambos">Ambos puntos (Hospital y Plaza Miranda)</option>
+          </select>
+          <button type="button" class="btn btn-sm" id="btnWord">📄 Exportar Word (.doc)</button>
+          <button type="button" class="btn btn-sm" id="btnPDF">🖨️ Exportar PDF</button>
+        </div>
+        <span class="helper-text">Toca cualquier turno en la tabla para editarlo manualmente. (Mín. 2 / Máx. 4 personas)</span>
+      </div>
     </div>
 
-    <div id="vistaCalendario">
-      <div class="card day-header">
-        <div>
-          <strong id="etiquetaDia"></strong>
-          <span class="muted" id="subEstadoDia"></span>
+    <div id="scheduleContainer"></div>
+  </section>
+
+  <!-- TAB 2: PERSONAS -->
+  <section id="tab-personas" class="hidden">
+    <div class="card">
+      <div class="toolbar">
+        <div class="btn-group">
+          <input type="text" id="searchPerson" placeholder="🔍 Buscar persona..." style="min-width:210px;">
+          <select id="filterLoc">
+            <option value="all">Todos los puntos</option>
+            <option value="hospital">Hospital</option>
+            <option value="plaza">Plaza Miranda</option>
+          </select>
         </div>
-        <div class="row" style="margin:0;">
-          <label style="display:inline-flex;align-items:center;gap:6px;font-weight:600;">
-            <input type="checkbox" id="chkReunion" /> Modo reunión (sin exhibidor)
-          </label>
-        </div>
+        <button type="button" class="btn btn-primary" id="btnAddPerson">➕ Agregar persona</button>
       </div>
-      <div id="contenedorLugares" class="grid-2"></div>
+      <div class="helper-text">Edita la disponibilidad de cada persona por día, turno y punto. La rotación usa exactamente lo que marques aquí.</div>
+      <div class="people-grid" id="peopleGrid"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: BLOQUEOS / DIAS Y REUNIONES -->
+  <section id="tab-bloqueos" class="hidden">
+    <div class="card">
+      <h3 style="margin-bottom:6px;">Configuración de Días, Predicación y Reuniones</h3>
+      <p class="helper-text" style="margin-bottom:12px;">Elige en qué días y turnos saldrá exhibidor, o si se suspende por <b>PREDICACIÓN</b>, <b>REUNIÓN</b> u otro motivo. Al cambiar algo aquí, se refleja en el horario.</p>
+      <div class="table-wrap">
+        <table class="config-table" id="blockersTable"></table>
+      </div>
     </div>
 
-    <div id="vistaPersonas" class="hidden">
-      <div class="grid-2">
-        <div class="card">
-          <h2>Agregar persona</h2>
-          <div class="row">
-            <input type="text" id="nombrePersona" placeholder="Nombre completo" style="flex:1;min-width:180px;" />
-          </div>
-          <div class="muted" style="margin-bottom:6px;">Días disponibles:</div>
-          <div class="days-checks" id="diasDisponiblesBox" style="margin-bottom:10px;"></div>
-          <div class="muted" style="margin-bottom:6px;">Turnos disponibles:</div>
-          <div class="days-checks" id="turnosDisponiblesBox" style="margin-bottom:12px;"></div>
-          <button class="primary" id="btnGuardarPersona">Guardar persona</button>
+    <div class="card">
+      <h3 style="margin-bottom:6px;">Respaldo de datos</h3>
+      <p class="helper-text" style="margin-bottom:10px;">Tus datos se guardan automáticamente en este navegador (sin mezclarse con tus otras apps). Si quieres reiniciar los datos a la lista original:</p>
+      <button type="button" class="btn btn-danger btn-sm" id="btnReset">⚠️ Restaurar datos originales</button>
+    </div>
+  </section>
+</div>
+
+<!-- MODAL: EDITAR PERSONA -->
+<div class="modal-backdrop" id="personModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="personModalTitle">Editar Persona</h3>
+      <button type="button" class="modal-close" id="closePersonModal">&times;</button>
+    </div>
+    <form id="personForm">
+      <input type="hidden" id="pId">
+      <div style="margin-bottom:12px;">
+        <label style="display:block; font-weight:600; margin-bottom:4px;">Nombre completo</label>
+        <input type="text" id="pName" required style="width:100%;" placeholder="Ej: María Pérez">
+      </div>
+      <div style="margin-bottom:12px;">
+        <label style="display:block; font-weight:600; margin-bottom:4px;">Puntos donde participa</label>
+        <div style="display:flex; gap:14px;">
+          <label style="display:flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" id="pLocHospital"> Hospital</label>
+          <label style="display:flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" id="pLocPlaza"> Plaza Miranda</label>
         </div>
-        <div class="card">
-          <h2>Personas registradas (<span id="totalPersonas">0</span>)</h2>
-          <div id="listaPersonas"></div>
+      </div>
+      <div>
+        <label style="display:block; font-weight:600; margin-bottom:4px;">Disponibilidad por día y turno</label>
+        <div class="table-wrap">
+          <table class="avail-table" id="pAvailTable"></table>
         </div>
+      </div>
+      <div style="display:flex; justify-content:space-between; margin-top:16px; gap:8px;">
+        <button type="button" class="btn btn-danger btn-sm" id="btnDeletePerson">🗑️ Eliminar</button>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn" id="cancelPersonModal">Cancelar</button>
+          <button type="submit" class="btn btn-primary">💾 Guardar</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: EDITAR TURNO -->
+<div class="modal-backdrop" id="shiftModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="shiftModalTitle">Editar Turno</h3>
+      <button type="button" class="modal-close" id="closeShiftModal">&times;</button>
+    </div>
+    <p class="helper-text" id="shiftModalSub" style="margin-bottom:8px;"></p>
+    <div style="margin-bottom:10px; display:flex; align-items:center; gap:8px;">
+      <label style="display:flex; align-items:center; gap:6px; font-size:0.86rem; cursor:pointer;">
+        <input type="checkbox" id="shiftShowAll"> Mostrar también personas sin disponibilidad en este turno
+      </label>
+    </div>
+    <div class="checklist" id="shiftChecklist"></div>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:14px; flex-wrap:wrap; gap:8px;">
+      <span id="shiftSelectedInfo" style="font-size:0.85rem; font-weight:700;"></span>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="btn" id="cancelShiftModal">Cancelar</button>
+        <button type="button" class="btn btn-primary" id="saveShiftBtn">💾 Guardar turno</button>
       </div>
     </div>
   </div>
+</div>
 
-  <script>
-    const PREFIX = 'exhibidores_app_v1_';
-    const KEYS = {
-      people: PREFIX + 'people',
-      schedules: PREFIX + 'schedules',
-      meetings: PREFIX + 'meetings',
-      backups: PREFIX + 'backups'
+<div class="toast" id="toast"></div>
+
+<script>
+(function() {
+  const STORAGE_KEY = 'exhibidores_app_v1_data';
+  const THEME_KEY = 'exhibidores_app_v1_theme';
+
+  const DAYS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes'];
+  const SLOTS = [
+    { id: 0, label: '7:00 am – 9:30 am', short: '7:00–9:30 am' },
+    { id: 1, label: '9:30 am – 12:00 m', short: '9:30–12:00 m' },
+    { id: 2, label: 'TARDE 2:30 pm – 4:30 pm', short: '2:30–4:30 pm' }
+  ];
+  const LOCS = {
+    hospital: { id: 'hospital', name: 'Hospital', title: '1  Exhibidores' },
+    plaza: { id: 'plaza', name: 'Plaza Miranda', title: 'Exhibidores' }
+  };
+
+  const DEFAULT_BLOCKERS = {
+    '2_0': 'PREDICACIÓN',
+    '2_1': 'PREDICACIÓN',
+    '3_0': 'PREDICACIÓN',
+    '3_1': 'PREDICACIÓN',
+    '3_2': 'REUNIÓN',
+    '4_0': 'PREDICACIÓN',
+    '4_1': 'PREDICACIÓN'
+  };
+
+  const DEFAULT_PEOPLE_RAW = [
+    // Hospital
+    { name: 'Yeisy de Toledo', locs: ['hospital'], avail: ['0_0', '0_1'] },
+    { name: 'Juselin de Flores', locs: ['hospital'], avail: ['0_0', '1_0'] },
+    { name: 'Arelis Pérez', locs: ['hospital'], avail: ['0_0', '0_1'] },
+    { name: 'Hermelinda de López', locs: ['hospital'], avail: ['0_0', '0_1', '0_2'] },
+    { name: 'Aleida Borges', locs: ['hospital'], avail: ['0_1', '1_1'] },
+    { name: 'Irma de Pájaro', locs: ['hospital'], avail: ['0_2', '2_2'] },
+    { name: 'Katilia Ladera', locs: ['hospital'], avail: ['0_2', '1_2', '2_2'] },
+    { name: 'Aranza Hernández', locs: ['hospital'], avail: ['0_2'] },
+    { name: 'Teresa de Macedo', locs: ['hospital'], avail: ['1_0', '1_2'] },
+    { name: 'Mirian de Flores', locs: ['hospital'], avail: ['1_0'] },
+    { name: 'Ana de Zamora', locs: ['hospital'], avail: ['1_0', '1_2'] },
+    { name: 'María Morales', locs: ['hospital'], avail: ['1_1', '1_2'] },
+    { name: 'Emilia de Ybarra', locs: ['hospital'], avail: ['1_1', '2_2', '4_2'] },
+    { name: 'Carmen de Hernández', locs: ['hospital'], avail: ['1_1'] },
+    { name: 'Yanet Ybarra', locs: ['hospital'], avail: ['2_2'] },
+    { name: 'Juan Ybarra', locs: ['hospital'], avail: ['4_2'] },
+    { name: 'Antonio Tovar', locs: ['hospital'], avail: ['4_2'] },
+    { name: 'Ramón Flores', locs: ['hospital'], avail: ['4_2'] },
+    // Plaza Miranda
+    { name: 'Mariana de Pendas', locs: ['plaza'], avail: ['0_0', '1_1'] },
+    { name: 'Orietta de Flores', locs: ['plaza'], avail: ['0_0'] },
+    { name: 'Yesica de Villegas', locs: ['plaza'], avail: ['0_0', '0_1'] },
+    { name: 'Helen Facundes', locs: ['plaza'], avail: ['0_0', '0_1', '0_2', '2_2'] },
+    { name: 'Andrea Miranda', locs: ['plaza'], avail: ['0_1', '0_2', '1_1'] },
+    { name: 'Rosa de Martínez', locs: ['plaza'], avail: ['0_2', '1_0'] },
+    { name: 'Natali de Matute', locs: ['plaza'], avail: ['1_0'] },
+    { name: 'Coromoto de Farías', locs: ['plaza'], avail: ['1_0', '1_2'] },
+    { name: 'Richard Martínez', locs: ['plaza'], avail: ['1_0'] },
+    { name: 'Nelci de Manzo', locs: ['plaza'], avail: ['1_1', '1_2'] },
+    { name: 'Jorge Ybarra', locs: ['plaza'], avail: ['2_2'] },
+    { name: 'Ysmeira de Ybarra', locs: ['plaza'], avail: ['2_2'] }
+  ];
+
+  function createInitialState() {
+    const people = DEFAULT_PEOPLE_RAW.map((p, idx) => ({
+      id: 'p_' + (idx + 1),
+      name: p.name,
+      locs: [...p.locs],
+      avail: [...p.avail],
+      count: 0
+    }));
+    const state = {
+      people,
+      blockers: { ...DEFAULT_BLOCKERS },
+      schedule: { hospital: {}, plaza: {} }
     };
-    const LOCATIONS = ['Hospital', 'Plaza Miranda'];
-    const SHIFTS = ['7:00-9:30', '9:30-12:00', '2:30-4:30'];
-    const DAYS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
-    const MIN_CAP = 2;
-    const MAX_CAP = 4;
+    fillScheduleFairly(state, true);
+    return state;
+  }
 
-    const loadJSON = (k, fb) => {
-      try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; }
-      catch { return fb; }
-    };
-    const saveJSON = (k, v) => localStorage.setItem(k, JSON.stringify(v));
-
-    let state = {
-      view: 'ambos',
-      date: new Date().toISOString().slice(0, 10),
-      search: '',
-      people: loadJSON(KEYS.people, []),
-      schedules: loadJSON(KEYS.schedules, {}),
-      meetings: loadJSON(KEYS.meetings, {}),
-      backups: loadJSON(KEYS.backups, {})
-    };
-
-    const getDayName = (isoDate) => {
-      const [y, m, d] = isoDate.split('-').map(Number);
-      return DAYS[new Date(y, m - 1, d).getDay()];
-    };
-
-    const ensureDaySchedule = (date) => {
-      if (!state.schedules[date]) state.schedules[date] = {};
-      for (const loc of LOCATIONS) {
-        if (!state.schedules[date][loc]) state.schedules[date][loc] = {};
-        for (const sh of SHIFTS) {
-          if (!Array.isArray(state.schedules[date][loc][sh])) {
-            state.schedules[date][loc][sh] = [];
-          }
-        }
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.people) && parsed.schedule) return parsed;
       }
-    };
+    } catch (e) {}
+    const fresh = createInitialState();
+    saveState(fresh);
+    return fresh;
+  }
 
-    const isAvailable = (person, dayName, shift) => {
-      const daysOk = !person.days || person.days.length === 0 || person.days.includes(dayName);
-      const shiftsOk = !person.shifts || person.shifts.length === 0 || person.shifts.includes(shift);
-      return daysOk && shiftsOk;
-    };
+  function saveState(st) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(st)); } catch (e) {}
+  }
 
-    const autoFillDate = (date, { forceRestoreBackup = false } = {}) => {
-      if (state.meetings[date]) return;
-      ensureDaySchedule(date);
+  let state = loadState();
+  let currentView = 'hospital'; // 'hospital' | 'plaza' | 'ambos'
+  let editingShift = null; // { locId, d, s }
 
-      if (forceRestoreBackup && state.backups[date]) {
-        state.schedules[date] = JSON.parse(JSON.stringify(state.backups[date]));
-        delete state.backups[date];
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(showToast._timer);
+    showToast._timer = setTimeout(() => t.classList.remove('show'), 2600);
+  }
+
+  function getPersonById(id) {
+    return state.people.find(p => p.id === id);
+  }
+
+  function shuffle(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+
+  function fillSlotFromAvailability(targetState, key, counts) {
+    const usedThisSlot = new Set();
+    ['hospital', 'plaza'].forEach(locId => {
+      if (!targetState.schedule[locId]) targetState.schedule[locId] = {};
+      const current = Array.isArray(targetState.schedule[locId][key]) ? [...targetState.schedule[locId][key]] : [];
+      current.forEach(id => usedThisSlot.add(id));
+      targetState.schedule[locId][key] = current;
+    });
+
+    ['hospital', 'plaza'].forEach(locId => {
+      const slotArr = targetState.schedule[locId][key];
+      if (slotArr.length >= 2) return;
+      const candidates = targetState.people.filter(p =>
+        p.locs.includes(locId) &&
+        p.avail.includes(key) &&
+        !usedThisSlot.has(p.id)
+      );
+      const shuffled = shuffle(candidates);
+      shuffled.sort((a, b) => (counts[a.id] || 0) - (counts[b.id] || 0));
+      for (const p of shuffled) {
+        if (slotArr.length >= 2) break;
+        slotArr.push(p.id);
+        usedThisSlot.add(p.id);
+        counts[p.id] = (counts[p.id] || 0) + 1;
       }
+    });
+  }
 
-      const dayName = getDayName(date);
-      const usedInShift = {};
-      for (const sh of SHIFTS) {
-        usedInShift[sh] = new Set();
-        for (const loc of LOCATIONS) {
-          for (const id of state.schedules[date][loc][sh]) {
-            usedInShift[sh].add(id);
-          }
-        }
-      }
+  function fillScheduleFairly(targetState, isInitial) {
+    const newSched = { hospital: {}, plaza: {} };
+    const counts = {};
+    targetState.people.forEach(p => { counts[p.id] = p.count || 0; });
 
-      for (const loc of LOCATIONS) {
-        for (const sh of SHIFTS) {
-          const slot = state.schedules[date][loc][sh];
-          if (slot.length >= MIN_CAP) continue;
-          const candidates = state.people.filter(
-            p => isAvailable(p, dayName, sh) && !usedInShift[sh].has(p.id)
-          );
-          for (const p of candidates) {
-            if (slot.length >= MIN_CAP) break;
-            slot.push(p.id);
-            usedInShift[sh].add(p.id);
-          }
-        }
-      }
-      persistAll();
-    };
-
-    const toggleMeetingMode = (date, enabled) => {
-      ensureDaySchedule(date);
-      if (enabled) {
-        state.backups[date] = JSON.parse(JSON.stringify(state.schedules[date]));
-        state.meetings[date] = true;
-        persistAll();
-      } else {
-        delete state.meetings[date];
-        autoFillDate(date, { forceRestoreBackup: true });
-      }
-    };
-
-    const persistAll = () => {
-      saveJSON(KEYS.people, state.people);
-      saveJSON(KEYS.schedules, state.schedules);
-      saveJSON(KEYS.meetings, state.meetings);
-      saveJSON(KEYS.backups, state.backups);
-    };
-
-    const personName = (id) => state.people.find(p => p.id === id)?.name || 'Desconocido';
-
-    const render = () => {
-      document.getElementById('fechaActual').value = state.date;
-      document.querySelectorAll('.tab').forEach(t => {
-        t.classList.toggle('active', t.dataset.view === state.view);
-      });
-
-      const isPeopleView = state.view === 'personas';
-      document.getElementById('vistaCalendario').classList.toggle('hidden', isPeopleView);
-      document.getElementById('vistaPersonas').classList.toggle('hidden', !isPeopleView);
-
-      if (isPeopleView) {
-        renderPeople();
-        return;
-      }
-
-      const dayName = getDayName(state.date);
-      const isMeeting = !!state.meetings[state.date];
-      document.getElementById('etiquetaDia').textContent = `${dayName} ${state.date}`;
-      document.getElementById('subEstadoDia').textContent = isMeeting
-        ? ' · Modo reunión activo'
-        : ' · Exhibidor activo';
-      document.getElementById('chkReunion').checked = isMeeting;
-
-      if (!isMeeting) autoFillDate(state.date);
-      ensureDaySchedule(state.date);
-
-      const locationsToShow = state.view === 'ambos' ? LOCATIONS : [state.view];
-      const container = document.getElementById('contenedorLugares');
-      container.className = locationsToShow.length > 1 ? 'grid-2' : '';
-      container.innerHTML = '';
-
-      for (const loc of locationsToShow) {
-        const card = document.createElement('div');
-        card.className = 'card';
-        card.innerHTML = `<h2>${loc}</h2>`;
-
-        if (isMeeting) {
-          card.innerHTML += `<p class="muted">Día marcado como reunión. Desactiva "Modo reunión" para rellenar automáticamente con personas disponibles.</p>`;
-          container.appendChild(card);
+    for (let d = 0; d < DAYS.length; d++) {
+      for (let s = 0; s < SLOTS.length; s++) {
+        const key = `${d}_${s}`;
+        if (targetState.blockers[key]) {
+          newSched.hospital[key] = [];
+          newSched.plaza[key] = [];
           continue;
         }
-
-        for (const sh of SHIFTS) {
-          const assigned = state.schedules[state.date][loc][sh].filter(id =>
-            !state.search || personName(id).toLowerCase().includes(state.search.toLowerCase())
+        const usedThisSlot = new Set();
+        ['hospital', 'plaza'].forEach(locId => {
+          const candidates = targetState.people.filter(p =>
+            p.locs.includes(locId) &&
+            p.avail.includes(key) &&
+            !usedThisSlot.has(p.id)
           );
-          const totalInSlot = state.schedules[state.date][loc][sh].length;
-          const ok = totalInSlot >= MIN_CAP;
+          // Sort by fewest shifts first, randomized among ties
+          const shuffled = shuffle(candidates);
+          shuffled.sort((a, b) => (counts[a.id] || 0) - (counts[b.id] || 0));
 
-          const box = document.createElement('div');
-          box.className = 'shift-box';
-          box.innerHTML = `
-            <div class="shift-title">
-              <span>${sh}</span>
-              <span class="badge ${ok ? 'ok' : 'warn'}">${totalInSlot}/${MIN_CAP}-${MAX_CAP}</span>
-            </div>
-            <div class="chips" id="chips-${loc}-${sh}"></div>
-            <div class="row" style="margin:0;">
-              <select data-loc="${loc}" data-shift="${sh}" class="sel-add" style="flex:1;">
-                <option value="">+ Asignar persona manual...</option>
-                ${state.people
-                  .filter(p => !state.schedules[state.date][loc][sh].includes(p.id))
-                  .map(p => `<option value="${p.id}">${p.name}${isAvailable(p, dayName, sh) ? ' (disp.)' : ''}</option>`)
-                  .join('')}
-              </select>
-            </div>
-          `;
+          const picked = shuffled.slice(0, 4).map(p => p.id);
+          picked.forEach(id => {
+            usedThisSlot.add(id);
+            counts[id] = (counts[id] || 0) + 1;
+          });
+          newSched[locId][key] = picked;
+        });
+      }
+    }
+    targetState.schedule = newSched;
+    if (!isInitial) {
+      targetState.people.forEach(p => { p.count = counts[p.id] || 0; });
+    }
+  }
 
-          const chipsEl = box.querySelector('.chips');
-          for (const id of assigned) {
-            const chip = document.createElement('span');
-            chip.className = 'chip';
-            chip.innerHTML = `${personName(id)} <button title="Quitar" data-loc="${loc}" data-shift="${sh}" data-id="${id}">×</button>`;
-            chipsEl.appendChild(chip);
+  // THEME
+  function applyTheme(dark) {
+    document.body.classList.toggle('dark', dark);
+    document.getElementById('btnTheme').textContent = dark ? '☀️ Claro' : '🌙 Oscuro';
+  }
+  const savedTheme = localStorage.getItem(THEME_KEY);
+  applyTheme(savedTheme === 'dark');
+  document.getElementById('btnTheme').addEventListener('click', () => {
+    const isDark = !document.body.classList.contains('dark');
+    applyTheme(isDark);
+    try { localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light'); } catch (e) {}
+  });
+
+  // TABS
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const tab = btn.dataset.tab;
+      ['horario', 'personas', 'bloqueos'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+      });
+      if (tab === 'horario') renderSchedule();
+      if (tab === 'personas') renderPeople();
+      if (tab === 'bloqueos') renderBlockers();
+    });
+  });
+
+  // VIEW SWITCHER
+  document.querySelectorAll('[data-view]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      currentView = btn.dataset.view;
+      document.querySelectorAll('[data-view]').forEach(b => b.classList.remove('btn-outline-active'));
+      btn.classList.add('btn-outline-active');
+      renderSchedule();
+    });
+  });
+
+  function buildLocationCardHTML(locId, addPageBreak) {
+    const loc = LOCS[locId];
+    let html = `<div class="card ${addPageBreak ? 'print-page-break' : ''}">`;
+    html += `<div class="schedule-title"><h2>${loc.title}</h2><span class="loc-badge">${loc.name}</span></div>`;
+    html += `<div class="table-wrap"><table class="schedule"><thead><tr><th style="width:105px;">Horario</th>`;
+    DAYS.forEach(d => html += `<th>${d}</th>`);
+    html += `</tr></thead><tbody>`;
+
+    SLOTS.forEach(slot => {
+      html += `<tr><td class="slot-col">${slot.label}</td>`;
+      DAYS.forEach((day, dIdx) => {
+        const key = `${dIdx}_${slot.id}`;
+        const block = state.blockers[key];
+        if (block) {
+          html += `<td class="blocked-cell" data-loc="${locId}" data-d="${dIdx}" data-s="${slot.id}" data-blocked="1">${block}</td>`;
+        } else {
+          const ids = (state.schedule[locId] && state.schedule[locId][key]) || [];
+          html += `<td class="shift-cell" data-loc="${locId}" data-d="${dIdx}" data-s="${slot.id}">`;
+          if (ids.length === 0) {
+            html += `<div class="helper-text" style="font-style:italic;">Sin asignar</div>`;
+          } else {
+            ids.forEach(id => {
+              const p = getPersonById(id);
+              if (p) html += `<div class="person-pill">${escapeHtml(p.name)}</div>`;
+            });
           }
-          card.appendChild(box);
+          const warn = ids.length < 2 ? 'warn-count' : '';
+          html += `<div class="cell-count ${warn}">${ids.length}/4 personas</div>`;
+          html += `</td>`;
         }
-        container.appendChild(card);
-      }
-    };
+      });
+      html += `</tr>`;
+    });
 
-    const renderPeople = () => {
-      const q = state.search.trim().toLowerCase();
-      const filtered = state.people.filter(p => !q || p.name.toLowerCase().includes(q));
-      document.getElementById('totalPersonas').textContent = state.people.length;
-      const list = document.getElementById('listaPersonas');
-      list.innerHTML = filtered.length ? '' : '<p class="muted">No hay personas registradas.</p>';
+    html += `</tbody></table></div></div>`;
+    return html;
+  }
 
-      for (const p of filtered) {
-        const item = document.createElement('div');
-        item.className = 'person-item';
-        item.innerHTML = `
-          <div>
-            <strong>${p.name}</strong>
-            <div class="muted">Días: ${(p.days || []).join(', ') || 'Todos'} · Turnos: ${(p.shifts || []).join(', ') || 'Todos'}</div>
-          </div>
-          <button class="danger" data-del="${p.id}">Eliminar</button>
-        `;
-        list.appendChild(item);
-      }
-    };
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+  }
 
-    const initChecks = () => {
-      document.getElementById('diasDisponiblesBox').innerHTML = DAYS.map(d =>
-        `<label><input type="checkbox" value="${d}" class="chk-day" checked /> ${d}</label>`
-      ).join('');
-      document.getElementById('turnosDisponiblesBox').innerHTML = SHIFTS.map(s =>
-        `<label><input type="checkbox" value="${s}" class="chk-shift" checked /> ${s}</label>`
-      ).join('');
-    };
-
-    document.querySelectorAll('.tab').forEach(btn => {
-      btn.addEventListener('click', () => { state.view = btn.dataset.view; render(); });
-    });
-    document.getElementById('fechaActual').addEventListener('change', e => {
-      if (e.target.value) { state.date = e.target.value; render(); }
-    });
-    document.getElementById('buscarPersona').addEventListener('input', e => {
-      state.search = e.target.value; render();
-    });
-    document.getElementById('chkReunion').addEventListener('change', e => {
-      toggleMeetingMode(state.date, e.target.checked); render();
-    });
-    document.getElementById('btnAutoRellenar').addEventListener('click', () => {
-      autoFillDate(state.date); render();
-    });
-    document.getElementById('btnGuardarPersona').addEventListener('click', () => {
-      const name = document.getElementById('nombrePersona').value.trim();
-      if (!name) return;
-      const days = [...document.querySelectorAll('.chk-day:checked')].map(el => el.value);
-      const shifts = [...document.querySelectorAll('.chk-shift:checked')].map(el => el.value);
-      state.people.push({ id: String(Date.now()) + Math.random().toString(36).slice(2, 6), name, days, shifts });
-      document.getElementById('nombrePersona').value = '';
-      persistAll();
-      render();
-    });
-    document.addEventListener('change', e => {
-      if (e.target.classList.contains('sel-add') && e.target.value) {
-        const { loc, shift } = e.target.dataset;
-        ensureDaySchedule(state.date);
-        const slot = state.schedules[state.date][loc][shift];
-        if (!slot.includes(e.target.value)) {
-          slot.push(e.target.value);
-          persistAll();
-          render();
+  function renderSchedule(forceScope) {
+    const scope = forceScope || currentView;
+    const container = document.getElementById('scheduleContainer');
+    if (scope === 'ambos') {
+      container.innerHTML = buildLocationCardHTML('hospital', true) + buildLocationCardHTML('plaza', false);
+    } else {
+      container.innerHTML = buildLocationCardHTML(scope, false);
+    }
+    container.querySelectorAll('td[data-loc]').forEach(td => {
+      td.addEventListener('click', () => {
+        if (td.dataset.blocked) {
+          showToast('Este turno está bloqueado. Cámbialo en "Días y Reuniones".');
+          return;
         }
-      }
+        openShiftModal(td.dataset.loc, parseInt(td.dataset.d, 10), parseInt(td.dataset.s, 10));
+      });
     });
-    document.addEventListener('click', e => {
-      if (e.target.matches('.chip button')) {
-        const { loc, shift, id } = e.target.dataset;
-        const slot = state.schedules[state.date]?.[loc]?.[shift];
-        if (slot) {
-          state.schedules[state.date][loc][shift] = slot.filter(x => x !== id);
-          persistAll();
-          render();
-        }
-      }
-      if (e.target.dataset.del) {
-        const id = e.target.dataset.del;
-        state.people = state.people.filter(p => p.id !== id);
-        persistAll();
-        renderPeople();
-      }
+  }
+
+  // ROTATE
+  document.getElementById('btnRotate').addEventListener('click', () => {
+    fillScheduleFairly(state, false);
+    saveState(state);
+    renderSchedule();
+    showToast('✅ Semana rotada según disponibilidad');
+  });
+
+  // WHATSAPP COPY
+  document.getElementById('btnWhatsApp').addEventListener('click', () => {
+    const locsToCopy = currentView === 'ambos' ? ['hospital', 'plaza'] : [currentView];
+    let text = '';
+    locsToCopy.forEach((locId, idx) => {
+      if (idx > 0) text += '\n━━━━━━━━━━━━━━━━━━\n\n';
+      text += `📅 *EXHIBIDORES – ${LOCS[locId].name.toUpperCase()}*\n`;
+      DAYS.forEach((day, dIdx) => {
+        text += `\n*${day}*\n`;
+        SLOTS.forEach(slot => {
+          const key = `${dIdx}_${slot.id}`;
+          const block = state.blockers[key];
+          if (block) {
+            text += `• ${slot.short}: _${block}_\n`;
+          } else {
+            const ids = (state.schedule[locId] && state.schedule[locId][key]) || [];
+            const names = ids.map(id => (getPersonById(id) || {}).name).filter(Boolean).join(', ');
+            text += `• ${slot.short}: ${names || 'Sin asignar'}\n`;
+          }
+        });
+      });
+    });
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => showToast('📋 Copiado listo para pegar en WhatsApp')).catch(() => fallbackCopy(text));
+    } else {
+      fallbackCopy(text);
+    }
+  });
+
+  function fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); showToast('📋 Copiado listo para WhatsApp'); } catch (e) { showToast('No se pudo copiar automáticamente'); }
+    document.body.removeChild(ta);
+  }
+
+  // EXPORT WORD (.doc)
+  document.getElementById('btnWord').addEventListener('click', () => {
+    const scopeSel = document.getElementById('exportScope').value;
+    const locs = (scopeSel === 'ambos' || currentView === 'ambos') ? ['hospital', 'plaza'] : [currentView];
+    let bodyHtml = '';
+    locs.forEach((locId, i) => {
+      if (i > 0) bodyHtml += `<br style="page-break-before:always;">`;
+      bodyHtml += `<h2 style="font-family:Arial,sans-serif; margin:0 0 8px 0;">${LOCS[locId].title} &nbsp;&nbsp;<span style="color:#dc2626;">${LOCS[locId].name}</span></h2>`;
+      bodyHtml += `<table style="width:100%; border-collapse:collapse; font-family:Arial,sans-serif; font-size:10pt;">`;
+      bodyHtml += `<tr><th style="background:#0284c7; color:#ffffff; border:2px solid #ffffff; padding:6px;">Horario</th>`;
+      DAYS.forEach(d => bodyHtml += `<th style="background:#0284c7; color:#ffffff; border:2px solid #ffffff; padding:6px;">${d}</th>`);
+      bodyHtml += `</tr>`;
+      SLOTS.forEach((slot, sIdx) => {
+        const bg = sIdx % 2 === 0 ? '#bae6fd' : '#e0f2fe';
+        bodyHtml += `<tr><td style="background:#0284c7; color:#ffffff; font-weight:bold; border:2px solid #ffffff; padding:6px; text-align:center;">${slot.label}</td>`;
+        DAYS.forEach((_, dIdx) => {
+          const key = `${dIdx}_${slot.id}`;
+          const block = state.blockers[key];
+          if (block) {
+            bodyHtml += `<td style="background:#e2e8f0; color:#334155; font-weight:bold; border:2px solid #ffffff; padding:8px; text-align:center; vertical-align:middle;">${block}</td>`;
+          } else {
+            const ids = (state.schedule[locId] && state.schedule[locId][key]) || [];
+            const names = ids.map(id => escapeHtml((getPersonById(id) || {}).name || '')).filter(Boolean).join('<br>');
+            bodyHtml += `<td style="background:${bg}; color:#0f172a; font-weight:bold; border:2px solid #ffffff; padding:6px; vertical-align:top;">${names}</td>`;
+          }
+        });
+        bodyHtml += `</tr>`;
+      });
+      bodyHtml += `</table>`;
     });
 
-    initChecks();
-    render();
-  </script>
+    const docHtml = `
+      <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+      <head><meta charset="utf-8"><title>Exhibidores</title>
+      <style>@page Section1 { size: 11in 8.5in; mso-page-orientation: landscape; margin: 0.45in; } div.Section1 { page: Section1; }</style>
+      </head><body><div class="Section1">${bodyHtml}</div></body></html>`;
+
+    const blob = new Blob(['\ufeff', docHtml], { type: 'application/msword' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `Horario_Exhibidores_${locs.length === 2 ? 'Ambos' : LOCS[locs[0]].name.replace(/\s+/g, '_')}.doc`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast('📄 Archivo Word descargado');
+  });
+
+  // EXPORT PDF (Print dialog)
+  document.getElementById('btnPDF').addEventListener('click', () => {
+    const scopeSel = document.getElementById('exportScope').value;
+    const prevView = currentView;
+    if (scopeSel === 'ambos' && currentView !== 'ambos') {
+      renderSchedule('ambos');
+    }
+    setTimeout(() => {
+      window.print();
+      if (scopeSel === 'ambos' && prevView !== 'ambos') {
+        renderSchedule(prevView);
+      }
+    }, 150);
+  });
+
+  // SHIFT EDIT MODAL
+  const shiftModal = document.getElementById('shiftModal');
+  const shiftShowAll = document.getElementById('shiftShowAll');
+
+  function openShiftModal(locId, d, s) {
+    editingShift = { locId, d, s };
+    document.getElementById('shiftModalTitle').textContent = `${LOCS[locId].name} – ${DAYS[d]}`;
+    document.getElementById('shiftModalSub').textContent = `Turno: ${SLOTS[s].label} (Mínimo 2, máximo 4 personas)`;
+    shiftShowAll.checked = false;
+    renderShiftChecklist();
+    shiftModal.classList.add('open');
+  }
+
+  function renderShiftChecklist() {
+    if (!editingShift) return;
+    const { locId, d, s } = editingShift;
+    const key = `${d}_${s}`;
+    const currentIds = new Set((state.schedule[locId] && state.schedule[locId][key]) || []);
+    const showAll = shiftShowAll.checked;
+
+    const list = state.people
+      .filter(p => showAll || (p.locs.includes(locId) && p.avail.includes(key)) || currentIds.has(p.id))
+      .sort((a, b) => a.name.localeCompare(b.name));
+
+    const container = document.getElementById('shiftChecklist');
+    container.innerHTML = list.map(p => {
+      const checked = currentIds.has(p.id) ? 'checked' : '';
+      const otherLoc = locId === 'hospital' ? 'plaza' : 'hospital';
+      const busyOther = ((state.schedule[otherLoc] && state.schedule[otherLoc][key]) || []).includes(p.id);
+      return `<label class="check-item">
+        <input type="checkbox" value="${p.id}" ${checked}>
+        <span>${escapeHtml(p.name)}${busyOther ? ' <small style="color:var(--warning);">(en otro punto)</small>' : ''}</span>
+      </label>`;
+    }).join('');
+
+    const updateInfo = () => {
+      const c = container.querySelectorAll('input:checked').length;
+      const el = document.getElementById('shiftSelectedInfo');
+      el.textContent = `Seleccionadas: ${c}/4`;
+      el.style.color = (c < 2 || c > 4) ? 'var(--danger)' : 'var(--success)';
+    };
+    container.querySelectorAll('input').forEach(inp => inp.addEventListener('change', updateInfo));
+    updateInfo();
+  }
+
+  shiftShowAll.addEventListener('change', renderShiftChecklist);
+  document.getElementById('closeShiftModal').addEventListener('click', () => shiftModal.classList.remove('open'));
+  document.getElementById('cancelShiftModal').addEventListener('click', () => shiftModal.classList.remove('open'));
+
+  document.getElementById('saveShiftBtn').addEventListener('click', () => {
+    if (!editingShift) return;
+    const { locId, d, s } = editingShift;
+    const key = `${d}_${s}`;
+    const picked = Array.from(document.querySelectorAll('#shiftChecklist input:checked')).map(i => i.value);
+    if (picked.length > 4) {
+      showToast('Máximo 4 personas por turno');
+      return;
+    }
+    state.schedule[locId][key] = picked;
+    saveState(state);
+    shiftModal.classList.remove('open');
+    renderSchedule();
+    showToast('✅ Turno actualizado');
+  });
+
+  // PEOPLE TAB
+  document.getElementById('searchPerson').addEventListener('input', renderPeople);
+  document.getElementById('filterLoc').addEventListener('change', renderPeople);
+
+  function renderPeople() {
+    const q = document.getElementById('searchPerson').value.toLowerCase().trim();
+    const locFilter = document.getElementById('filterLoc').value;
+    const grid = document.getElementById('peopleGrid');
+
+    const filtered = state.people
+      .filter(p => !q || p.name.toLowerCase().includes(q))
+      .filter(p => locFilter === 'all' || p.locs.includes(locFilter))
+      .sort((a, b) => a.name.localeCompare(b.name));
+
+    if (filtered.length === 0) {
+      grid.innerHTML = `<div class="helper-text">No se encontraron personas con ese filtro.</div>`;
+      return;
+    }
+
+    grid.innerHTML = filtered.map(p => {
+      const locBadges = p.locs.map(l => `<span class="badge">${LOCS[l].name}</span>`).join('');
+      const availSummary = p.avail.length === 0 ? 'Sin disponibilidad marcada' :
+        `${p.avail.length} turno(s) disponible(s)`;
+      return `<div class="person-card">
+        <div class="person-card-header">
+          <div class="person-name">${escapeHtml(p.name)}</div>
+          <button type="button" class="btn btn-sm" data-edit-person="${p.id}">✏️ Editar</button>
+        </div>
+        <div class="badges">
+          ${locBadges}
+          <span class="badge badge-count">Turnos rotados: ${p.count || 0}</span>
+        </div>
+        <div class="helper-text">${availSummary}</div>
+      </div>`;
+    }).join('');
+
+    grid.querySelectorAll('[data-edit-person]').forEach(btn => {
+      btn.addEventListener('click', () => openPersonModal(btn.dataset.editPerson));
+    });
+  }
+
+  // PERSON MODAL
+  const personModal = document.getElementById('personModal');
+
+  function buildAvailTable(selectedAvail) {
+    const set = new Set(selectedAvail || []);
+    let html = `<thead><tr><th>Horario</th>`;
+    DAYS.forEach(d => html += `<th>${d.slice(0,3)}</th>`);
+    html += `</tr></thead><tbody>`;
+    SLOTS.forEach(slot => {
+      html += `<tr><td style="font-weight:600; text-align:left;">${slot.short}</td>`;
+      DAYS.forEach((_, dIdx) => {
+        const key = `${dIdx}_${slot.id}`;
+        html += `<td><input type="checkbox" class="avail-cb" value="${key}" ${set.has(key) ? 'checked' : ''}></td>`;
+      });
+      html += `</tr>`;
+    });
+    html += `</tbody>`;
+    document.getElementById('pAvailTable').innerHTML = html;
+  }
+
+  function openPersonModal(personId) {
+    const p = personId ? getPersonById(personId) : null;
+    document.getElementById('personModalTitle').textContent = p ? 'Editar Persona' : 'Agregar Persona';
+    document.getElementById('pId').value = p ? p.id : '';
+    document.getElementById('pName').value = p ? p.name : '';
+    document.getElementById('pLocHospital').checked = p ? p.locs.includes('hospital') : true;
+    document.getElementById('pLocPlaza').checked = p ? p.locs.includes('plaza') : false;
+    document.getElementById('btnDeletePerson').style.display = p ? 'inline-flex' : 'none';
+    buildAvailTable(p ? p.avail : []);
+    personModal.classList.add('open');
+  }
+
+  document.getElementById('btnAddPerson').addEventListener('click', () => openPersonModal(null));
+  document.getElementById('closePersonModal').addEventListener('click', () => personModal.classList.remove('open'));
+  document.getElementById('cancelPersonModal').addEventListener('click', () => personModal.classList.remove('open'));
+
+  document.getElementById('btnDeletePerson').addEventListener('click', () => {
+    const id = document.getElementById('pId').value;
+    if (!id) return;
+    if (!confirm('¿Seguro que deseas eliminar a esta persona?')) return;
+    state.people = state.people.filter(p => p.id !== id);
+    ['hospital', 'plaza'].forEach(locId => {
+      Object.keys(state.schedule[locId]).forEach(k => {
+        state.schedule[locId][k] = state.schedule[locId][k].filter(x => x !== id);
+      });
+    });
+    saveState(state);
+    personModal.classList.remove('open');
+    renderPeople();
+    showToast('Persona eliminada');
+  });
+
+  document.getElementById('personForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const id = document.getElementById('pId').value;
+    const name = document.getElementById('pName').value.trim();
+    const locs = [];
+    if (document.getElementById('pLocHospital').checked) locs.push('hospital');
+    if (document.getElementById('pLocPlaza').checked) locs.push('plaza');
+    if (!name) return;
+    if (locs.length === 0) {
+      showToast('Selecciona al menos un punto');
+      return;
+    }
+    const avail = Array.from(document.querySelectorAll('.avail-cb:checked')).map(c => c.value);
+
+    if (id) {
+      const p = getPersonById(id);
+      if (p) {
+        p.name = name;
+        p.locs = locs;
+        p.avail = avail;
+      }
+    } else {
+      state.people.push({
+        id: 'p_' + Date.now(),
+        name,
+        locs,
+        avail,
+        count: 0
+      });
+    }
+    const counts = {};
+    state.people.forEach(p => { counts[p.id] = p.count || 0; });
+    for (let d = 0; d < DAYS.length; d++) {
+      for (let s = 0; s < SLOTS.length; s++) {
+        const k = `${d}_${s}`;
+        if (!state.blockers[k]) fillSlotFromAvailability(state, k, counts);
+      }
+    }
+    state.people.forEach(p => { p.count = counts[p.id] || 0; });
+    saveState(state);
+    personModal.classList.remove('open');
+    renderPeople();
+    renderSchedule();
+    showToast('✅ Persona guardada y turnos actualizados');
+  });
+
+  // BLOCKERS TAB
+  function renderBlockers() {
+    let html = `<thead><tr><th>Horario</th>`;
+    DAYS.forEach(d => html += `<th>${d}</th>`);
+    html += `</tr></thead><tbody>`;
+    SLOTS.forEach(slot => {
+      html += `<tr><td style="font-weight:700;">${slot.label}</td>`;
+      DAYS.forEach((_, dIdx) => {
+        const key = `${dIdx}_${slot.id}`;
+        const val = state.blockers[key] || '';
+        html += `<td><select data-blocker="${key}">
+          <option value="" ${val === '' ? 'selected' : ''}>✅ Exhibidor</option>
+          <option value="PREDICACIÓN" ${val === 'PREDICACIÓN' ? 'selected' : ''}>🚫 PREDICACIÓN</option>
+          <option value="REUNIÓN" ${val === 'REUNIÓN' ? 'selected' : ''}>🏛️ REUNIÓN</option>
+          <option value="SIN EXHIBIDOR" ${val === 'SIN EXHIBIDOR' ? 'selected' : ''}>⛔ SIN EXHIBIDOR</option>
+        </select></td>`;
+      });
+      html += `</tr>`;
+    });
+    html += `</tbody>`;
+    const table = document.getElementById('blockersTable');
+    table.innerHTML = html;
+
+    if (!state.blockedBackup) state.blockedBackup = { hospital: {}, plaza: {} };
+    table.querySelectorAll('select[data-blocker]').forEach(sel => {
+      sel.addEventListener('change', () => {
+        const k = sel.dataset.blocker;
+        if (sel.value) {
+          state.blockedBackup.hospital[k] = [...((state.schedule.hospital && state.schedule.hospital[k]) || [])];
+          state.blockedBackup.plaza[k] = [...((state.schedule.plaza && state.schedule.plaza[k]) || [])];
+          state.blockers[k] = sel.value;
+          state.schedule.hospital[k] = [];
+          state.schedule.plaza[k] = [];
+        } else {
+          delete state.blockers[k];
+          const prevH = (state.blockedBackup.hospital && state.blockedBackup.hospital[k]) || [];
+          const prevP = (state.blockedBackup.plaza && state.blockedBackup.plaza[k]) || [];
+          state.schedule.hospital[k] = [...prevH];
+          state.schedule.plaza[k] = [...prevP];
+          const counts = {};
+          state.people.forEach(p => { counts[p.id] = p.count || 0; });
+          fillSlotFromAvailability(state, k, counts);
+          state.people.forEach(p => { p.count = counts[p.id] || 0; });
+        }
+        saveState(state);
+        renderSchedule();
+        showToast('✅ Configuración actualizada');
+      });
+    });
+  }
+
+  document.getElementById('btnReset').addEventListener('click', () => {
+    if (!confirm('¿Restaurar todos los nombres y horarios a la configuración inicial?')) return;
+    state = createInitialState();
+    saveState(state);
+    renderSchedule();
+    renderPeople();
+    renderBlockers();
+    showToast('🔄 Datos restaurados');
+  });
+
+  // Initial render
+  renderSchedule();
+})();
+</script>
 </body>
 </html>
