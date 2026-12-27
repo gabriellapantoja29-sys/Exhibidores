@@ -630,7 +630,7 @@
   }
 
 
-  function fillSlotFromAvailability(targetState, key, counts) {
+  function fillSlotFromAvailability(targetState, key, counts, targetCount = 4) {
     const usedThisSlot = new Set();
     ['hospital', 'plaza'].forEach(locId => {
       if (!targetState.schedule[locId]) targetState.schedule[locId] = {};
@@ -641,19 +641,33 @@
 
     ['hospital', 'plaza'].forEach(locId => {
       const slotArr = targetState.schedule[locId][key];
-      if (slotArr.length >= 2) return;
-      const candidates = targetState.people.filter(p =>
+      if (slotArr.length >= targetCount) return;
+
+      const exactCandidates = targetState.people.filter(p =>
         p.locs.includes(locId) &&
         p.avail.includes(key) &&
         !usedThisSlot.has(p.id)
       );
-      const shuffled = shuffle(candidates);
-      shuffled.sort((a, b) => (counts[a.id] || 0) - (counts[b.id] || 0));
-      for (const p of shuffled) {
-        if (slotArr.length >= 2) break;
+      const exactSorted = shuffle(exactCandidates).sort((a, b) => (counts[a.id] || 0) - (counts[b.id] || 0));
+      for (const p of exactSorted) {
+        if (slotArr.length >= targetCount) break;
         slotArr.push(p.id);
         usedThisSlot.add(p.id);
         counts[p.id] = (counts[p.id] || 0) + 1;
+      }
+
+      if (slotArr.length < 2) {
+        const fallbackCandidates = targetState.people.filter(p =>
+          p.locs.includes(locId) &&
+          !usedThisSlot.has(p.id)
+        );
+        const fallbackSorted = shuffle(fallbackCandidates).sort((a, b) => (counts[a.id] || 0) - (counts[b.id] || 0));
+        for (const p of fallbackSorted) {
+          if (slotArr.length >= 2) break;
+          slotArr.push(p.id);
+          usedThisSlot.add(p.id);
+          counts[p.id] = (counts[p.id] || 0) + 1;
+        }
       }
     });
   }
@@ -803,7 +817,7 @@
     for (let d = 0; d < DAYS.length; d++) {
       for (let s = 0; s < SLOTS.length; s++) {
         const k = `${d}_${s}`;
-        if (!state.blockers[k]) fillSlotFromAvailability(state, k, counts);
+        if (!state.blockers[k]) fillSlotFromAvailability(state, k, counts, 4);
       }
     }
     state.people.forEach(p => { p.count = counts[p.id] || 0; });
@@ -1115,7 +1129,7 @@
     for (let d = 0; d < DAYS.length; d++) {
       for (let s = 0; s < SLOTS.length; s++) {
         const k = `${d}_${s}`;
-        if (!state.blockers[k]) fillSlotFromAvailability(state, k, counts);
+        if (!state.blockers[k]) fillSlotFromAvailability(state, k, counts, 4);
       }
     }
     state.people.forEach(p => { p.count = counts[p.id] || 0; });
@@ -1161,13 +1175,15 @@
           state.schedule.plaza[k] = [];
         } else {
           delete state.blockers[k];
+          if (!state.schedule.hospital) state.schedule.hospital = {};
+          if (!state.schedule.plaza) state.schedule.plaza = {};
           const prevH = (state.blockedBackup.hospital && state.blockedBackup.hospital[k]) || [];
           const prevP = (state.blockedBackup.plaza && state.blockedBackup.plaza[k]) || [];
           state.schedule.hospital[k] = [...prevH];
           state.schedule.plaza[k] = [...prevP];
           const counts = {};
           state.people.forEach(p => { counts[p.id] = p.count || 0; });
-          fillSlotFromAvailability(state, k, counts);
+          fillSlotFromAvailability(state, k, counts, 4);
           state.people.forEach(p => { p.count = counts[p.id] || 0; });
         }
         saveState(state);
