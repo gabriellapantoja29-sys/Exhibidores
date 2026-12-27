@@ -401,6 +401,9 @@
           </select>
           <button type="button" class="btn btn-sm" id="btnWord">📄 Exportar Word (.doc)</button>
           <button type="button" class="btn btn-sm" id="btnPDF">🖨️ Exportar PDF</button>
+          <button type="button" class="btn btn-sm" id="btnExportJSON">💾 Respaldo (.json)</button>
+          <button type="button" class="btn btn-sm" id="btnImportJSON">📥 Cargar respaldo</button>
+          <input type="file" id="importJsonInput" accept=".json,application/json" style="display:none;">
         </div>
         <span class="helper-text">Toca cualquier turno en la tabla para editarlo manualmente. (Mín. 2 / Máx. 4 personas)</span>
       </div>
@@ -872,41 +875,49 @@
     document.body.removeChild(ta);
   }
 
-  // EXPORT WORD (.doc)
+  // EXPORT WORD (.doc) - Clean landscape table with readable spacing
   document.getElementById('btnWord').addEventListener('click', () => {
     const scopeSel = document.getElementById('exportScope').value;
     const locs = (scopeSel === 'ambos' || currentView === 'ambos') ? ['hospital', 'plaza'] : [currentView];
     let bodyHtml = '';
     locs.forEach((locId, i) => {
-      if (i > 0) bodyHtml += `<br style="page-break-before:always;">`;
-      bodyHtml += `<h2 style="font-family:Arial,sans-serif; margin:0 0 8px 0;">${LOCS[locId].title} &nbsp;&nbsp;<span style="color:#dc2626;">${LOCS[locId].name}</span></h2>`;
-      bodyHtml += `<table style="width:100%; border-collapse:collapse; font-family:Arial,sans-serif; font-size:10pt;">`;
-      bodyHtml += `<tr><th style="background:#0284c7; color:#ffffff; border:2px solid #ffffff; padding:6px;">Horario</th>`;
-      DAYS.forEach(d => bodyHtml += `<th style="background:#0284c7; color:#ffffff; border:2px solid #ffffff; padding:6px;">${d}</th>`);
-      bodyHtml += `</tr>`;
+      if (i > 0) bodyHtml += `<br clear="all" style="page-break-before:always; mso-break-type:page-break;">`;
+      bodyHtml += `<p style="font-family:Calibri,Arial,sans-serif; font-size:15pt; font-weight:bold; margin:0 0 8px 0; color:#0f172a;">${escapeHtml(LOCS[locId].title)} &nbsp;&nbsp;<span style="color:#dc2626;">${escapeHtml(LOCS[locId].name)}</span></p>`;
+      bodyHtml += `<table width="100%" cellspacing="0" cellpadding="6" style="width:100%; border-collapse:collapse; table-layout:fixed; font-family:Calibri,Arial,sans-serif; font-size:9.5pt; mso-table-lspace:0pt; mso-table-rspace:0pt;">`;
+      bodyHtml += `<thead><tr><th width="13%" style="width:13%; background:#0284c7; color:#ffffff; border:2px solid #ffffff; padding:7px 5px; text-align:center;">Horario</th>`;
+      DAYS.forEach(d => bodyHtml += `<th width="17.4%" style="width:17.4%; background:#0284c7; color:#ffffff; border:2px solid #ffffff; padding:7px 5px; text-align:center;">${escapeHtml(d)}</th>`);
+      bodyHtml += `</tr></thead><tbody>`;
       SLOTS.forEach((slot, sIdx) => {
         const bg = sIdx % 2 === 0 ? '#bae6fd' : '#e0f2fe';
-        bodyHtml += `<tr><td style="background:#0284c7; color:#ffffff; font-weight:bold; border:2px solid #ffffff; padding:6px; text-align:center;">${slot.label}</td>`;
+        bodyHtml += `<tr><td width="13%" style="width:13%; background:#0284c7; color:#ffffff; font-weight:bold; border:2px solid #ffffff; padding:7px 5px; text-align:center; vertical-align:middle;">${escapeHtml(slot.label)}</td>`;
         DAYS.forEach((_, dIdx) => {
           const key = `${dIdx}_${slot.id}`;
           const block = state.blockers[key];
           if (block) {
-            bodyHtml += `<td style="background:#e2e8f0; color:#334155; font-weight:bold; border:2px solid #ffffff; padding:8px; text-align:center; vertical-align:middle;">${block}</td>`;
+            bodyHtml += `<td width="17.4%" style="width:17.4%; background:#e2e8f0; color:#334155; font-weight:bold; border:2px solid #ffffff; padding:10px 6px; text-align:center; vertical-align:middle;">${escapeHtml(block)}</td>`;
           } else {
             const ids = (state.schedule[locId] && state.schedule[locId][key]) || [];
-            const names = ids.map(id => escapeHtml((getPersonById(id) || {}).name || '')).filter(Boolean).join('<br>');
-            bodyHtml += `<td style="background:${bg}; color:#0f172a; font-weight:bold; border:2px solid #ffffff; padding:6px; vertical-align:top;">${names}</td>`;
+            const rows = ids.map(id => {
+              const name = (getPersonById(id) || {}).name || '';
+              return name ? `<div style="margin:0 0 3px 0; line-height:1.25; white-space:nowrap;">${escapeHtml(name)}</div>` : '';
+            }).filter(Boolean).join('');
+            bodyHtml += `<td width="17.4%" style="width:17.4%; background:${bg}; color:#0f172a; font-weight:600; border:2px solid #ffffff; padding:6px 7px; vertical-align:top;">${rows || '<span style="color:#64748b; font-style:italic;">Sin asignar</span>'}</td>`;
           }
         });
         bodyHtml += `</tr>`;
       });
-      bodyHtml += `</table>`;
+      bodyHtml += `</tbody></table>`;
     });
 
     const docHtml = `
       <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
       <head><meta charset="utf-8"><title>Exhibidores</title>
-      <style>@page Section1 { size: 11in 8.5in; mso-page-orientation: landscape; margin: 0.45in; } div.Section1 { page: Section1; }</style>
+      <xml><w:WordDocument><w:View>Print</w:View><w:Zoom>90</w:Zoom></w:WordDocument></xml>
+      <style>
+        @page Section1 { size: 11in 8.5in; mso-page-orientation: landscape; margin: 0.35in; }
+        div.Section1 { page: Section1; }
+        body { font-family: Calibri, Arial, sans-serif; }
+      </style>
       </head><body><div class="Section1">${bodyHtml}</div></body></html>`;
 
     const blob = new Blob(['\ufeff', docHtml], { type: 'application/msword' });
@@ -919,6 +930,54 @@
     document.body.removeChild(a);
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     showToast('📄 Archivo Word descargado');
+  });
+
+  // EXPORT / IMPORT JSON (Simple 2-person sync)
+  document.getElementById('btnExportJSON').addEventListener('click', () => {
+    const payload = {
+      app: 'exhibidores_app_v1',
+      exportedAt: new Date().toISOString(),
+      data: state
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const stamp = new Date().toISOString().slice(0, 10);
+    a.href = url;
+    a.download = `Exhibidores_Respaldo_${stamp}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast('💾 Respaldo JSON descargado');
+  });
+
+  const importInput = document.getElementById('importJsonInput');
+  document.getElementById('btnImportJSON').addEventListener('click', () => importInput.click());
+  importInput.addEventListener('change', (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result || ''));
+        const nextState = (parsed && parsed.data && Array.isArray(parsed.data.people)) ? parsed.data : parsed;
+        if (!nextState || !Array.isArray(nextState.people) || !nextState.schedule) {
+          showToast('Archivo JSON no válido');
+          return;
+        }
+        state = nextState;
+        saveState(state);
+        renderSchedule();
+        renderPeople();
+        renderBlockers();
+        showToast('📥 Respaldo cargado y sincronizado');
+      } catch (err) {
+        showToast('Error al leer el archivo JSON');
+      }
+    };
+    reader.readAsText(file);
+    importInput.value = '';
   });
 
   // EXPORT PDF (Print dialog)
