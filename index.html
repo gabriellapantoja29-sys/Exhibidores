@@ -386,6 +386,7 @@
           <button type="button" class="btn" data-view="ambos">📋 Ambos lugares</button>
         </div>
         <div class="btn-group">
+          <button type="button" class="btn btn-primary" id="btnFillEmpty">✨ Rellenar vacíos</button>
           <button type="button" class="btn btn-primary" id="btnRotate">🔄 Rotar / Generar semana</button>
           <button type="button" class="btn btn-success" id="btnWhatsApp">💬 Copiar WhatsApp</button>
         </div>
@@ -795,6 +796,22 @@
     });
   }
 
+  // FILL EMPTY ONLY
+  document.getElementById('btnFillEmpty').addEventListener('click', () => {
+    const counts = {};
+    state.people.forEach(p => { counts[p.id] = p.count || 0; });
+    for (let d = 0; d < DAYS.length; d++) {
+      for (let s = 0; s < SLOTS.length; s++) {
+        const k = `${d}_${s}`;
+        if (!state.blockers[k]) fillSlotFromAvailability(state, k, counts);
+      }
+    }
+    state.people.forEach(p => { p.count = counts[p.id] || 0; });
+    saveState(state);
+    renderSchedule();
+    showToast('✨ Turnos vacíos completados según disponibilidad');
+  });
+
   // ROTATE
   document.getElementById('btnRotate').addEventListener('click', () => {
     fillScheduleFairly(state, false);
@@ -1169,6 +1186,29 @@
     renderBlockers();
     showToast('🔄 Datos restaurados');
   });
+
+  // Auto-fill any empty active slots on startup if availability exists (without overwriting filled ones)
+  (function autoFillEmptyOnStart() {
+    const counts = {};
+    state.people.forEach(p => { counts[p.id] = p.count || 0; });
+    let changed = false;
+    for (let d = 0; d < DAYS.length; d++) {
+      for (let s = 0; s < SLOTS.length; s++) {
+        const k = `${d}_${s}`;
+        if (state.blockers[k]) continue;
+        const hLen = ((state.schedule.hospital && state.schedule.hospital[k]) || []).length;
+        const pLen = ((state.schedule.plaza && state.schedule.plaza[k]) || []).length;
+        if (hLen === 0 || pLen === 0) {
+          fillSlotFromAvailability(state, k, counts);
+          changed = true;
+        }
+      }
+    }
+    if (changed) {
+      state.people.forEach(p => { p.count = counts[p.id] || 0; });
+      saveState(state);
+    }
+  })();
 
   // Initial render
   renderSchedule();
