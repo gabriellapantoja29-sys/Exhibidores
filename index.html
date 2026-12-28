@@ -513,7 +513,7 @@
 
 <script>
 (function() {
-  const STORAGE_KEY = 'exhibidores_app_v1_data';
+  const STORAGE_KEY = 'exhibidores_app_v2_data';
   const THEME_KEY = 'exhibidores_app_v1_theme';
 
   const DAYS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes'];
@@ -615,6 +615,30 @@
     t.classList.add('show');
     clearTimeout(showToast._timer);
     showToast._timer = setTimeout(() => t.classList.remove('show'), 2600);
+  }
+
+  function sanitizeScheduleToAvailability(targetState) {
+    if (!targetState || !targetState.schedule || !Array.isArray(targetState.people)) return;
+    const byId = new Map(targetState.people.map(p => [p.id, p]));
+    ['hospital', 'plaza'].forEach(locId => {
+      if (!targetState.schedule[locId]) targetState.schedule[locId] = {};
+      Object.keys(targetState.schedule[locId]).forEach(key => {
+        if (targetState.blockers && targetState.blockers[key]) {
+          targetState.schedule[locId][key] = [];
+          return;
+        }
+        const arr = Array.isArray(targetState.schedule[locId][key]) ? targetState.schedule[locId][key] : [];
+        const seen = new Set();
+        targetState.schedule[locId][key] = arr.filter(id => {
+          if (seen.has(id)) return false;
+          const p = byId.get(id);
+          if (!p) return false;
+          const ok = Array.isArray(p.locs) && p.locs.includes(locId) && Array.isArray(p.avail) && p.avail.includes(key);
+          if (ok) seen.add(id);
+          return ok;
+        });
+      });
+    });
   }
 
   function getPersonById(id) {
