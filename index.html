@@ -813,21 +813,7 @@
     });
   }
 
-  // FILL EMPTY ONLY
-  document.getElementById('btnFillEmpty').addEventListener('click', () => {
-    const counts = {};
-    state.people.forEach(p => { counts[p.id] = p.count || 0; });
-    for (let d = 0; d < DAYS.length; d++) {
-      for (let s = 0; s < SLOTS.length; s++) {
-        const k = `${d}_${s}`;
-        if (!state.blockers[k]) fillSlotFromAvailability(state, k, counts, 4);
-      }
-    }
-    state.people.forEach(p => { p.count = counts[p.id] || 0; });
-    saveState(state);
-    renderSchedule();
-    showToast('✨ Turnos vacíos completados según disponibilidad');
-  });
+
 
   // ROTATE
   document.getElementById('btnRotate').addEventListener('click', () => {
