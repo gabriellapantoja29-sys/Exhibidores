@@ -659,27 +659,16 @@
         counts[p.id] = (counts[p.id] || 0) + 1;
       }
 
-      if (slotArr.length < 2) {
-        const fallbackCandidates = targetState.people.filter(p =>
-          p.locs.includes(locId) &&
-          !usedThisSlot.has(p.id)
-        );
-        const fallbackSorted = shuffle(fallbackCandidates).sort((a, b) => (counts[a.id] || 0) - (counts[b.id] || 0));
-        for (const p of fallbackSorted) {
-          if (slotArr.length >= 2) break;
-          slotArr.push(p.id);
-          usedThisSlot.add(p.id);
-          counts[p.id] = (counts[p.id] || 0) + 1;
-        }
-      }
+
     });
   }
 
   function fillScheduleFairly(targetState, isInitial) {
     const newSched = { hospital: {}, plaza: {} };
     const counts = {};
-    targetState.people.forEach(p => { counts[p.id] = p.count || 0; });
+    targetState.people.forEach(p => { counts[p.id] = isInitial ? 0 : (p.count || 0); });
 
+    const activeSlots = [];
     for (let d = 0; d < DAYS.length; d++) {
       for (let s = 0; s < SLOTS.length; s++) {
         const key = `${d}_${s}`;
@@ -688,26 +677,37 @@
           newSched.plaza[key] = [];
           continue;
         }
-        const usedThisSlot = new Set();
-        ['hospital', 'plaza'].forEach(locId => {
-          const candidates = targetState.people.filter(p =>
-            p.locs.includes(locId) &&
-            p.avail.includes(key) &&
-            !usedThisSlot.has(p.id)
-          );
-          // Sort by fewest shifts first, randomized among ties
-          const shuffled = shuffle(candidates);
-          shuffled.sort((a, b) => (counts[a.id] || 0) - (counts[b.id] || 0));
-
-          const picked = shuffled.slice(0, 4).map(p => p.id);
-          picked.forEach(id => {
-            usedThisSlot.add(id);
-            counts[id] = (counts[id] || 0) + 1;
-          });
-          newSched[locId][key] = picked;
-        });
+        const eligibleCount = targetState.people.filter(p => p.avail.includes(key)).length;
+        activeSlots.push({ key, eligibleCount });
       }
     }
+    // Fill scarce slots first so eligible people aren't needlessly skipped
+    activeSlots.sort((a, b) => a.eligibleCount - b.eligibleCount);
+
+    for (const { key } of activeSlots) {
+      const usedThisSlot = new Set();
+      const locsOrder = ['hospital', 'plaza'].sort((a, b) => {
+        const ca = targetState.people.filter(p => p.locs.includes(a) && p.avail.includes(key)).length;
+        const cb = targetState.people.filter(p => p.locs.includes(b) && p.avail.includes(key)).length;
+        return ca - cb;
+      });
+
+      locsOrder.forEach(locId => {
+        const candidates = targetState.people.filter(p =>
+          p.locs.includes(locId) &&
+          p.avail.includes(key) &&
+          !usedThisSlot.has(p.id)
+        );
+        const sorted = shuffle(candidates).sort((a, b) => (counts[a.id] || 0) - (counts[b.id] || 0));
+        const picked = sorted.slice(0, 4).map(p => p.id);
+        picked.forEach(id => {
+          usedThisSlot.add(id);
+          counts[id] = (counts[id] || 0) + 1;
+        });
+        newSched[locId][key] = picked;
+      });
+    }
+
     targetState.schedule = newSched;
     if (!isInitial) {
       targetState.people.forEach(p => { p.count = counts[p.id] || 0; });
@@ -778,8 +778,10 @@
               if (p) html += `<div class="person-pill">${escapeHtml(p.name)}</div>`;
             });
           }
+          const availCount = state.people.filter(p => p.locs.includes(locId) && p.avail.includes(key)).length;
           const warn = ids.length < 2 ? 'warn-count' : '';
-          html += `<div class="cell-count ${warn}">${ids.length}/4 personas</div>`;
+          const note = ids.length < 2 && availCount < 2 ? ` · ${availCount} disp.` : '';
+          html += `<div class="cell-count ${warn}">${ids.length}/4 personas${note}</div>`;
           html += `</td>`;
         }
       });
